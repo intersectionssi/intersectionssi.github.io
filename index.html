@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>SSI Risk Index</title>
-<meta name="claude:search" content="Calculator for FHWA's Safe System for Intersections (SSI) method with a Risk Index for every conflict point. Type daily volumes around an illustrated turning movement diagram, pick one of 21 intersection treatments from drawn cards, then read the SSI score, its parameters and the colored conflict points. Also: alternative intersection safety tool, traffic movement diagram.">
+<meta name="description" content="Risk Index for every conflict point at 21 intersection treatments, based on the FHWA Safe System for Intersections (SSI) method.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -73,12 +73,12 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
 </section><div class="live" id="live1" aria-live="polite"></div></div>
 
 <style>
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px;margin-top:16px}.card{padding:0;text-align:left;overflow:hidden;display:block;border-radius:4px;font-weight:400;font-size:15px;line-height:1.25}.card img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#fff}.card div{padding:8px 10px 10px}.card b{display:block;min-height:2.5em;margin-bottom:5px;font-weight:600}.card span{display:flex;justify-content:space-between;font-size:14px;color:var(--dim)}.card span strong{color:var(--ink);font-variant-numeric:tabular-nums;font-size:16px}.card i{display:block;height:5px;background:var(--line);margin-top:6px}.card i u{display:block;height:100%;background:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px;margin-top:16px}.card{position:relative;padding:0;text-align:left;overflow:hidden;display:block;border-radius:4px;font-weight:400;font-size:15px;line-height:1.25}.card img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#fff}.card svg{position:absolute;left:0;top:0;width:100%;aspect-ratio:3/2}.card div{padding:8px 10px 10px}.card b{display:block;min-height:2.5em;margin-bottom:5px;font-weight:600}.card span{display:flex;justify-content:space-between;font-size:14px;color:var(--dim)}.card span strong{color:var(--ink);font-variant-numeric:tabular-nums;font-size:16px}.card i{display:block;height:5px;background:var(--line);margin-top:6px}.card i u{display:block;height:100%;background:var(--ink)}
 .card[aria-pressed=true]{background:var(--bg);color:var(--ink);border-color:var(--car);box-shadow:0 0 0 2px var(--car)}.card[aria-pressed=true] i u{background:var(--car)}
 @media(min-width:1100px){.cards{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(max-width:620px){.cards{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(-1*max(4vw,16px))!important;padding:4px max(4vw,16px) 10px}.card{flex:0 0 150px;scroll-snap-align:center}}
 </style>
-<section class="band soft" id="choose"><h2>Step 2. Choose an intersection</h2><p>Each card shows the overall SSI for the traffic you entered. Higher is closer to a Safe System.</p><div class="cards" id="cards"></div></section>
+<section class="band soft" id="choose"><h2>Step 2. Choose an intersection</h2><p>Each card shows the overall SSI for the traffic you entered. Higher is closer to a Safe System. The points use the same Risk Index colors as the large drawing in Step 3, where darker means higher risk.</p><div class="cards" id="cards"></div></section>
 
 <style>
 .pick{display:grid;grid-template-columns:44px minmax(0,360px) 44px 1fr;gap:8px;align-items:center;margin-bottom:12px}.pick button{padding:0}.pick select{width:100%;font-weight:600}
@@ -151,7 +151,7 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
  <div><h3>University of Mississippi team</h3><p>Shailendra Khanal<br>Stephen Osafo-Gyamfi<br>Amir Mehrara Molan</p></div></div></section>
 <div id="tip" hidden></div>
 
-<script src="model.js"></script><script src="engine.js"></script>
+<script src="model.js?v=8"></script><script src="engine.js?v=8"></script>
 <script>{
 const $=i=>document.getElementById(i),T={D:'Diverging',M:'Merging',C:'Crossing'},CT={P:'permitted or yield',S:'protected',T:'stop'};
 const DEF={vol:{EBR:8125,EBT:16250,EBL:8125,NBR:4125,NBT:8250,NBL:4125,WBR:8125,WBT:16250,WBL:8125,SBR:4125,SBT:8250,SBL:4125},spd:{mjT:45,mjL:20,mjR:15,mnT:35,mnL:20,mnR:15,near:15,far:25,rEnt:20,rCir:25,rEx:30},lan:{EBT:2,WBT:2,NBT:1,SBT:1},a:25,b:3};
@@ -176,7 +176,7 @@ function clusters(){const c=D().pts.map(p=>p.p),g=[];c.forEach(p=>{const near=g.
 function map(){const d=D(),m=$('map'),v=view||[0,0,d.w,d.h],px=v[2]/(m.clientWidth||700),s=Math.max(d.id==19?104:74,15*px),lab=s/px>=17,r=R().r;
  m.setAttribute('viewBox',v.join(' '));m.classList.toggle('z',!!view);
  const o=d.pts.map((_,i)=>i).sort((a,b)=>(a==S.pt)-(b==S.pt)||(r[a].ri??-1e9)-(r[b].ri??-1e9));
- m.innerHTML=`<image href="${d.img}" width="${d.w}" height="${d.h}"/>`+o.map(i=>{const p=d.pts[i],b=bin(r[i].ri),on=i==S.pt;return `<g data-i="${i}" tabindex="0" role="button" aria-label="${T[p.t]} point ${p.n}, Risk Index ${f1(r[i].ri)}" transform="translate(${p.p})">${on?`<circle r="${s*.95}" fill="none" stroke="#fff" stroke-width="${s*.3}"/><circle r="${s*.95}" fill="none" stroke="#0b4f8a" stroke-width="${s*.14}"/>`:''}${shape(p.t,s*(on?1.15:1),b[1],'#14171c',Math.max(1.2*px,3))}${lab?`<text text-anchor="middle" y="${p.t=='D'?s*.34:s*.18}" font-size="${s*.5}" font-weight="700" fill="${b[2]}" font-family="IBM Plex Sans,sans-serif">${p.n}</text>`:''}</g>`}).join('')}
+ m.innerHTML=`<image href="${d.img}?v=8" width="${d.w}" height="${d.h}"/>`+o.map(i=>{const p=d.pts[i],b=bin(r[i].ri),on=i==S.pt;return `<g data-i="${i}" tabindex="0" role="button" aria-label="${T[p.t]} point ${p.n}, Risk Index ${f1(r[i].ri)}" transform="translate(${p.p})">${on?`<circle r="${s*.95}" fill="none" stroke="#fff" stroke-width="${s*.3}"/><circle r="${s*.95}" fill="none" stroke="#0b4f8a" stroke-width="${s*.14}"/>`:''}${shape(p.t,s*(on?1.15:1),b[1],'#14171c',Math.max(1.2*px,3))}${lab?`<text text-anchor="middle" y="${p.t=='D'?s*.34:s*.18}" font-size="${s*.5}" font-weight="700" fill="${b[2]}" font-family="IBM Plex Sans,sans-serif">${p.n}</text>`:''}</g>`}).join('')}
 function tools(){const c=clusters();$('tools').innerHTML=`<button data-v="w" aria-pressed="${!view}">Whole drawing</button>`+c.map((k,i)=>`<button data-v="${i}" aria-pressed="${!!view&&view.k===i}">${c.length>1?'Close-up '+(i+1):'Close-up'}</button>`).join('')+`<button data-v="+" aria-label="Zoom in">+</button><button data-v="-" aria-label="Zoom out">&minus;</button>`}
 function zoom(f,cx,cy){const d=D(),v=view||[0,0,d.w,d.h];cx??=v[0]+v[2]/2;cy??=v[1]+v[3]/2;const w=v[2]*f;if(w>=d.w*.98){view=null}else if(w>320)view=[cx-(cx-v[0])*f,cy-(cy-v[1])*f,w,v[3]*f];map();tools()}
 function read(){const d=D(),p=d.pts[S.pt],x=R().r[S.pt],b=bin(x.ri),sh=R().tot?x.P/R().tot*100:0;
@@ -232,7 +232,7 @@ function fields(){const el=$('tm');
  document.querySelectorAll('[data-sp]').forEach(e=>e.innerHTML=e.dataset.sp.split(',').map(k=>`<label data-u="${k}">${SN[k].replace(/^(Major|Minor|Signal|Roundabout) /,'').replace(/^./,c=>c.toUpperCase())}${num('spd',k,SN[k]+' speed',85,1,S.I.spd[k])}<small id="u-${k}"></small></label>`).join(''));
  $('ag').innerHTML=`<label>Multiplier${num('c','a','Risk Index multiplier',1000,1,S.I.a)}</label><label>Offset${num('c','b','Risk Index offset',10,.1,S.I.b)}</label>`;dia(1);shares()}
 let sig='';
-const SC=f=>`scene/${f}.webp`,rnd=i=>{const x=Math.sin(i*127.1+11.7)*43758.5453;return x-Math.floor(x)};
+const SC=f=>`scene/${f}.webp?v=8`,rnd=i=>{const x=Math.sin(i*127.1+11.7)*43758.5453;return x-Math.floor(x)};
 const pic=(f,cx,cy,w,h,t='')=>`<image href="${SC(f)}" x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}"${t}/>`;
 function queue(n,lw,H,W,max){let o='',i=0;const z=lw/25;for(const a of['SB','NB','EB','WB']){const h=a=='EB'||a=='WB'?W:H,k=n[a+'T'],y0=h+26+34+39*z;
   for(let j=0;j<k+2;j++){const t=j==0?'L':j==k+1?'R':'T',v=S.I.vol[a+t],fit=Math.floor((292-y0)/(36*z))+1,c=v>0?Math.max(0,Math.min(fit,Math.max(1,Math.round(v/max*3)))):0;
@@ -267,7 +267,9 @@ $('tm').addEventListener('pointerover',e=>{const p=e.target.closest('.rb');if(p&
 let past=[];const mark=()=>{const j=JSON.stringify(S.I);if(past.at(-1)!=j)past.push(j);if(past.length>60)past.shift();$('undo').disabled=false};
 const used=()=>{const me=use(D()),al=MODEL.map(use);for(const k in SN){const n=al.filter(u=>u.has(k)).length,e=$('u-'+k);e.textContent=n==21?'all 21':`${n} of 21`;e.closest('label').classList.toggle('off',!me.has(k))}};
 function live(){const c=R(),z=base[S.id-1],o=res.map((x,i)=>i).filter(i=>i!=18&&res[i].all!=null).sort((a,b)=>res[b].all-res[a].all)[0];$('live1').innerHTML=c.all==null?'<div><span>Enter at least one volume to see the scores.</span></div>':`<div><span><strong>${D().name}</strong></span><span>Overall SSI <b>${sc(c.all)}</b> ${arrow(c.all-z.all)}</span><span>Highest index <b>${f1(c.max)}</b> ${c.max==null?'':arrow(c.max-z.max)}</span><span class="wide">Best four-leg design now: <strong>${MODEL[o].name}</strong>, ${sc(res[o].all)}</span><a href="#treatment">See results</a></div>`}
-function cards(){const el=$('cards');if(!el.children.length)el.innerHTML=MODEL.map(d=>`<button class="card" data-d="${d.id}"><img src="${d.img.replace('img/','thumb/')}" alt="" loading="lazy"><div><b>${d.name}</b><span>SSI <strong></strong></span><i><u></u></i></div></button>`).join('');[...el.children].forEach((b,i)=>{b.setAttribute('aria-pressed',i==S.id-1);b.querySelector('strong').textContent=sc(res[i].all);b.querySelector('u').style.width=(res[i].all??0)+'%'})}
+// the same points and Risk Index colors as the large drawing, highest index on top
+const pins=(d,r)=>d.pts.map((p,i)=>i).sort((a,b)=>(r[a].ri??-999)-(r[b].ri??-999)).map(i=>`<g transform="translate(${d.pts[i].p})">${shape(d.pts[i].t,d.w*.036,bin(r[i].ri)[1],'#14171c',d.w*.0045)}</g>`).join('');
+function cards(){const el=$('cards');if(!el.children.length)el.innerHTML=MODEL.map(d=>`<button class="card" data-d="${d.id}"><img src="${d.img.replace('img/','thumb/')}?v=8" alt="" loading="lazy"><svg viewBox="0 0 ${d.w} ${d.h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div><b>${d.name}</b><span>SSI <strong></strong></span><i><u></u></i></div></button>`).join('');[...el.children].forEach((b,i)=>{b.setAttribute('aria-pressed',i==S.id-1);b.querySelector('strong').textContent=sc(res[i].all);b.querySelector('svg').innerHTML=pins(MODEL[i],res[i].r);b.querySelector('u').style.width=(res[i].all??0)+'%'})}
 addEventListener('input',e=>{const t=e.target,g=t.dataset?.g;if(!g)return;const raw=t.value.trim(),v=raw===''&&g=='vol'?0:parseFloat(raw),ok=isFinite(v)&&v>=0&&v<=+t.max&&!t.validity.badInput;t.setAttribute('aria-invalid',!ok);t.style.borderColor=ok?'':'var(--car)';if(!ok)return;mark();if(g=='c')S.I[t.dataset.k]=v;else S.I[g][t.dataset.k]=g=='lan'?Math.round(v):v;all(1)});
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const[w,f]=b.dataset.s.split(',');mark();for(const k in S.I.vol)if(w=='all'||w=='L'&&k[2]=='L'||w=='minor'&&/^[NS]/.test(k))S.I.vol[k]=Math.min(200000,Math.round(S.I.vol[k]*f));sync();all(1)});
 const sync=()=>document.querySelectorAll('[data-g]').forEach(e=>{const g=e.dataset.g,k=e.dataset.k,v=g=='c'?S.I[k]:S.I[g][k];e.value=g=='vol'&&!v?'':v;e.style.borderColor='';e.removeAttribute('aria-invalid')});
